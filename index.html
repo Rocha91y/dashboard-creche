@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Gestão — Rede de Ensino · Agosto 2026</title>
+<style>
+  :root {
+    --bg: #0a1420;
+    --card: #101f30;
+    --card-border: #1c3350;
+    --cyan: #38bdf8;
+    --cyan-soft: #7dd3fc;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --text: #e5edf5;
+    --muted: #7d93ac;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    padding: 28px;
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; }
+
+  /* header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--card-border);
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 14px; }
+  h1 {
+    font-size: 28px;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .brand .period {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  nav.tabs { display: flex; gap: 8px; }
+  nav.tabs button {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--muted);
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  nav.tabs button.active {
+    color: var(--cyan-soft);
+    border-color: var(--cyan);
+    background: rgba(56,189,248,0.08);
+  }
+
+  /* kpi cards */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .kpi .label {
+    font-size: 13px;
+    color: var(--cyan-soft);
+    margin-bottom: 8px;
+  }
+  .kpi .value {
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .kpi .value.green { color: var(--green); }
+  .kpi .value.red { color: var(--red); }
+  .kpi .value.yellow { color: var(--yellow); }
+  .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* two-col panel row */
+  .panel-row {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media(max-width: 920px) { .panel-row { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 20px 22px;
+  }
+  .panel h2 {
+    font-size: 15px;
+    color: var(--cyan-soft);
+    margin: 0 0 16px 0;
+    font-weight: 600;
+  }
+  .panel h2.alert-title { color: var(--red); }
+
+  /* stacked bar */
+  .stack-bar {
+    display: flex;
+    height: 34px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .stack-bar div { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #06121f; }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; }
+  .legend .item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .legend .dot { width: 100px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .legend .dot-small { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* donut */
+  .donut-wrap { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
+  .donut {
+    width: 150px; height: 150px; border-radius: 50%;
+    background: conic-gradient(from 0deg,
+      var(--red) 0deg 201deg,
+      var(--yellow) 201deg 285deg,
+      var(--cyan) 285deg 337deg,
+      var(--green) 337deg 360deg);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .donut::after {
+    content: "";
+    position: absolute; top: 26px; left: 26px; width: 98px; height: 98px;
+    border-radius: 50%; background: var(--card);
+  }
+  .donut-center {
+    position: absolute; top: 0; left: 0; width: 150px; height: 150px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 1;
+  }
+  .donut-center .v { font-size: 15px; font-weight: 700; color: var(--text); }
+  .donut-center .l { font-size: 10px; color: var(--muted); }
+
+  /* simple bar chart */
+  .barchart { display: flex; align-items: flex-end; gap: 28px; height: 150px; margin-top: 22px; }
+  .barchart .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; width: 70px; height: 100%; }
+  .barchart .bar-value { font-size: 14px; font-weight: 700; line-height: 1; }
+  .barchart .bar { width: 44px; border-radius: 4px 4px 0 0; }
+  .barchart .col span.lbl { font-size: 12px; color: var(--muted); text-align: center; }
+
+  /* alert text */
+  .alert-text { font-size: 14px; line-height: 1.7; color: #c7d5e3; }
+  .alert-text b { color: var(--yellow); font-weight: 700; }
+  .alert-text b.r { color: var(--red); }
+  .alert-text b.g { color: var(--green); }
+  .alert-text b.c { color: var(--cyan-soft); }
+  .alert-text p { margin: 0 0 12px 0; }
+  .alert-text p:last-child { margin-bottom: 0; }
+
+  /* detail table */
+  .table-panel {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 20px 22px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th {
+    text-align: left;
+    color: var(--cyan-soft);
+    font-weight: 600;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  tbody td {
+    padding: 10px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text);
+  }
+  tbody tr:hover { background: rgba(56,189,248,0.05); }
+  td.num { font-weight: 700; }
+  td.tag {
+    display: inline-block;
+    font-size: 11.5px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    border: 1px solid currentColor;
+  }
+  .tag.red { color: var(--red); }
+  .tag.yellow { color: var(--yellow); }
+  .tag.cyan { color: var(--cyan-soft); }
+
+  .tabcontent { display: none; }
+  .tabcontent.active { display: block; }
+
+  footer {
+    margin-top: 26px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 16px;
+    border-top: 1px solid var(--card-border);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <h1>Painel de Gestão · Rede de Ensino</h1>
+      <span class="period">Agosto 2026</span>
+    </div>
+    <nav class="tabs">
+      <button class="active" data-tab="resumo">Resumo</button>
+      <button data-tab="financeiro">Financeiro</button>
+      <button data-tab="ocupacao">Ocupação</button>
+    </nav>
+  </header>
+
+  <!-- ===================== RESUMO ===================== -->
+  <div class="tabcontent active" id="resumo">
+    <div class="kpi-row">
+      <div class="kpi"><div class="label">Total a Receber</div><div class="value">R$ 48.200</div></div>
+      <div class="kpi"><div class="label">Recebido</div><div class="value green">R$ 35.640</div></div>
+      <div class="kpi"><div class="label">Pendente</div><div class="value red">R$ 12.560</div></div>
+      <div class="kpi"><div class="label">Crianças Matriculadas</div><div class="value">142</div></div>
+      <div class="kpi"><div class="label">Turmas Completas</div><div class="value">6 <span style="color:var(--muted);font-size:16px;">de 8</span></div></div>
+      <div class="kpi"><div class="label">Vagas em Aberto</div><div class="value yellow">14</div></div>
+    </div>
+
+    <div class="panel-row">
+      <div class="panel">
+        <h2>Composição Financeira do Mês</h2>
+        <div class="stack-bar">
+          <div style="width:73.9%;background:var(--green);">73,9%</div>
+          <div style="width:26.1%;background:var(--red);">26,1%</div>
+        </div>
+        <div class="legend">
+          <div class="item"><span class="dot-small" style="background:var(--green);"></span>Recebido — R$ 35.640</div>
+          <div class="item"><span class="dot-small" style="background:var(--red);"></span>Pendente — R$ 12.560</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 class="alert-title">Alertas do Mês</h2>
+        <div class="alert-text">
+          <p>Agosto fecha com <b class="c">142 crianças matriculadas</b> e <b>6 de 8 turmas completas</b>.</p>
+          <p><b class="r">3 cancelamentos</b> no mês, concentrados em uma única unidade, e <b class="yellow">5 crianças com faltas recorrentes</b> ainda sem causa identificada — ambos pedem acompanhamento próximo nas próximas semanas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FINANCEIRO ===================== -->
+  <div class="tabcontent" id="financeiro">
+    <div class="kpi-row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+      <div class="kpi"><div class="label">A Receber</div><div class="value">R$ 48.200</div></div>
+      <div class="kpi"><div class="label">Recebido</div><div class="value green">R$ 35.640</div></div>
+      <div class="kpi"><div class="label">Pendente</div><div class="value red">R$ 12.560</div></div>
+    </div>
+
+    <div class="panel-row">
+      <div class="panel">
+        <h2>Composição do Valor Pendente</h2>
+        <div class="donut-wrap">
+          <div class="donut">
+            <div class="donut-center"><div class="v">R$ 12.560</div><div class="l">pendente</div></div>
+          </div>
+          <div class="legend" style="flex-direction:column;gap:12px;">
+            <div class="item"><span class="dot-small" style="background:var(--red);"></span>Inadimplência — R$ 7.020 (55,9%)</div>
+            <div class="item"><span class="dot-small" style="background:var(--yellow);"></span>Cancelamentos com saldo — R$ 2.940 (23,4%)</div>
+            <div class="item"><span class="dot-small" style="background:var(--cyan);"></span>Pagamento em compensação — R$ 1.800 (14,3%)</div>
+            <div class="item"><span class="dot-small" style="background:var(--green);"></span>Descontos e bolsas — R$ 800 (6,4%)</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 class="alert-title">Alertas sobre Inadimplência</h2>
+        <div class="alert-text">
+          <p><b class="r">R$ 12.560</b> ainda não entraram no caixa deste mês.</p>
+          <p>A inadimplência responde pela maior fatia: <b class="r">9 famílias em atraso</b> somam <b class="r">R$ 7.020</b>, mais da metade do valor pendente.</p>
+          <p>As <b>3 matrículas canceladas</b> no mês deixaram <b>R$ 2.940</b> em saldo aberto. O restante — <b class="c">R$ 1.800</b> em pagamentos já feitos mas ainda não compensados e <b class="g">R$ 800</b> em descontos e bolsas — já tem destino definido.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-panel">
+      <table>
+        <thead>
+          <tr><th>Motivo</th><th>Descrição</th><th>Valor</th><th>% do Pendente</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Inadimplência</td><td>9 famílias em atraso</td><td class="num" style="color:var(--red);">R$ 7.020</td><td><span class="tag red">55,9%</span></td></tr>
+          <tr><td>Cancelamentos com saldo</td><td>3 matrículas encerradas no mês</td><td class="num" style="color:var(--yellow);">R$ 2.940</td><td><span class="tag yellow">23,4%</span></td></tr>
+          <tr><td>Pagamento em compensação</td><td>Boleto ou Pix ainda não caiu</td><td class="num" style="color:var(--cyan-soft);">R$ 1.800</td><td><span class="tag cyan">14,3%</span></td></tr>
+          <tr><td>Descontos e bolsas</td><td>Abatido do valor total</td><td class="num" style="color:var(--green);">R$ 800</td><td><span class="tag cyan">6,4%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================== OCUPAÇÃO ===================== -->
+  <div class="tabcontent" id="ocupacao">
+    <div class="kpi-row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+      <div class="kpi"><div class="label">Turmas Completas</div><div class="value">6 <span style="color:var(--muted);font-size:16px;">de 8</span></div></div>
+      <div class="kpi"><div class="label">Vagas em Aberto</div><div class="value yellow">14</div></div>
+      <div class="kpi"><div class="label">Vagas — Berçário</div><div class="value red">8</div></div>
+      <div class="kpi"><div class="label">Vagas — Pré-escola</div><div class="value red">6</div></div>
+    </div>
+
+    <div class="panel-row">
+      <div class="panel">
+        <h2>Vagas em Aberto por Segmento</h2>
+        <div class="barchart">
+          <div class="col">
+            <span class="bar-value" style="color:var(--red);">8</span>
+            <div class="bar" style="height:100px;background:var(--red);"></div>
+            <span class="lbl">Berçário<br>1 turma incompleta</span>
+          </div>
+          <div class="col">
+            <span class="bar-value" style="color:var(--yellow);">6</span>
+            <div class="bar" style="height:75px;background:var(--yellow);"></div>
+            <span class="lbl">Pré-escola<br>1 turma incompleta</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 class="alert-title">Alertas de Retenção</h2>
+        <div class="alert-text">
+          <p><b class="yellow">14 vagas</b> estão em aberto na rede — <b class="r">8 no Berçário</b> e <b class="r">6 na Pré-escola</b>, uma turma incompleta em cada segmento.</p>
+          <p>Dos 4 cancelamentos que geraram essas vagas, <b class="r">70% vêm de uma única unidade: o Jardim Primavera</b>. Vila Bela teve apenas 1 caso.</p>
+          <p>Uma análise de retenção específica para o <b class="c">Jardim Primavera</b> está sendo gerada para investigar as causas.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-panel">
+      <table>
+        <thead>
+          <tr><th>Matrícula</th><th>Criança</th><th>Segmento</th><th>Unidade</th><th>Motivo</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2291</td><td>Enzo Ferreira</td><td>Berçário</td><td>Jardim Primavera</td><td><span class="tag red">Cancelou</span></td></tr>
+          <tr><td>2340</td><td>Laura Martins</td><td>Pré-escola</td><td>Jardim Primavera</td><td><span class="tag red">Cancelou</span></td></tr>
+          <tr><td>2298</td><td>Davi Souza</td><td>Berçário</td><td>Jardim Primavera</td><td><span class="tag red">Cancelou</span></td></tr>
+          <tr><td>2356</td><td>Isabela Rocha</td><td>Pré-escola</td><td>Vila Bela</td><td><span class="tag red">Cancelou</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>Modelo demonstrativo com dados fictícios · Vision Lab Solution — Gestão de Dados para Educação Infantil</footer>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('nav.tabs button');
+  const tabs = document.querySelectorAll('.tabcontent');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      tabs.forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
